@@ -56,6 +56,7 @@ This app currently fetches from:
 - `feeds.megaphone.fm`
 - `feeds.npr.org`
 - `feeds.simplecast.com`
+- `infosec.exchange`
 - `mondoweiss.net`
 - `rss.buzzsprout.com`
 - `thecleanpaper.com`
