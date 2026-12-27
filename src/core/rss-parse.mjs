@@ -37,12 +37,25 @@ function parseRssItems(xml) {
   const entries = [];
 
   for (const block of blocks) {
-    const title = cleanup(readTagText(block, "title"));
+    let title = cleanup(readTagText(block, "title"));
     const guid = cleanup(readTagText(block, "guid"));
     const link = cleanup(readTagText(block, "link"));
     const pubDate = cleanup(readTagText(block, "pubDate"));
     const dcDate = cleanup(readTagText(block, "dc:date"));
-    const descriptionHtml = cleanupHtml(readTagText(block, "description")) || cleanupHtml(readTagText(block, "content:encoded")) || undefined;
+    let rawDescription = readTagText(block, "description");
+    if (!cleanupHtml(rawDescription)) {
+      rawDescription = readTagText(block, "content:encoded");
+    }
+    let descriptionHtml = cleanupHtml(rawDescription) || undefined;
+    if (!title && descriptionHtml) {
+      // RSS descriptions may wrap HTML in CDATA or escape it as XML (e.g. Mastodon).
+      if (!rawDescription.trimStart().startsWith("<")) {
+        // Decode one layer so literal angle brackets stay escaped until after tag removal.
+        descriptionHtml = descriptionHtml.replace(/&(?:amp|lt|gt|quot|#39|apos);/g, decodeXmlEntities);
+      }
+      const text = cleanup(descriptionHtml.replace(/<br\b[^>]*>|<\/(?:p|div|li)>/gi, "\n"));
+      title = text.split(/[\r\n]|(?<=[.!?])\s/, 1)[0].trim();
+    }
     const publishedAt = pubDate || dcDate || undefined;
 
     if (!title || !link) {
