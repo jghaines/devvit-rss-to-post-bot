@@ -62,3 +62,9 @@ test("renderEntryForReddit clips title to maxTitleChars", () => {
   assert.equal(rendered.title.length <= 30, true);
   assert.equal(rendered.title.endsWith("…"), true);
 });
+
+test("clipping a long title does not split an emoji", () => {
+  const title = "a".repeat(292) + "🚀 more";
+  const rendered = renderEntryForReddit({ title, url: "https://example.com" });
+  assert.equal(rendered.title, "[RSS] " + "a".repeat(292) + "…");
+});

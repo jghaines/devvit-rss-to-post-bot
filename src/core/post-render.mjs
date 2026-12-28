@@ -189,7 +189,7 @@ function clipText(value, maxChars) {
   if (value.length <= maxChars) {
     return value;
   }
-  const clipped = value.slice(0, Math.max(0, maxChars - 1)).trimEnd();
+  const clipped = value.slice(0, Math.max(0, maxChars - 1)).replace(/[\uD800-\uDBFF]$/, "").trimEnd();
   return `${clipped}…`;
 }
 
